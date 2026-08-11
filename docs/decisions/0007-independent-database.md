@@ -6,13 +6,13 @@
 ## Context
 
 Clara reconciles financial data from marketplace platforms
-(e.g. Smooov). The question: should it connect directly to the
+(e.g. Smooov). The thought: should it connect directly to the
 marketplace's PostgreSQL database (shared instance, separate schemas)
 or own its own independent database?
 
 Three sub-questions drive the decision:
 
-1. **Portfolio independence.** Can an interviewer clone the repo and
+1. **Project independence.** Can a contributor, an adoptor clone the repo and
    run it without any other system existing?
 2. **Security boundary.** Should a publicly demo-able tool with
    synthetic data have a network path to production financial data?
@@ -49,7 +49,7 @@ tables. The "ledger source" is a direct SQL query to the marketplace's
 `ledger_entries` table.
 
 Rejected because:
-- Kills portfolio independence. An interviewer cannot run the project
+- Kills project independence. A contributor or an adopter cannot run the project
   without the marketplace database, its schema, and its seed data.
 - Creates a security path from a public demo deployment to production
   financial data.
@@ -68,7 +68,7 @@ Rejected because:
 - (+) Architectural honesty: the `FieldMapping` claim is real. Every
   source, including the marketplace's ledger, goes through the same
   normalisation pipeline.
-- (+) Interview sentence: "Clara is an independent auditor,
+- (+) Core concept: "Clara is an independent auditor,
   not an embedded feature. It consumes financial data from any source
   through the same pipeline. The independence is what makes it
   trustworthy."

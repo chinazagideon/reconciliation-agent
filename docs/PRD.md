@@ -509,8 +509,6 @@ The home screen. One-glance answer to: "Is my money accounted for?"
   across recent runs.
 - Insight for the persona: "Most of my mismatches are timing — maybe I
   should widen my settlement window."
-- Insight for the interviewer: "This candidate built analytics on top
-  of reconciliation output."
 
 #### Page 2: New Run (`/runs/new`)
 
@@ -711,7 +709,7 @@ Deep dive into a single transaction's full lifecycle.
   chronological order. This is the "receipt" that proves every
   decision was traceable.
 - **Raw payload** — collapsible JSON of the original Stripe/ledger
-  record. For debugging and for interviewers who want to see data
+  record. For debugging and for a contributor who want to see data
   fidelity.
 
 #### Page 6: Sources / Settings (`/settings`)
@@ -930,4 +928,4 @@ All four open questions from the initial draft have been resolved:
 | 1 | Batch aggregation candidate cap | **Max 10.** Candidate sets >10 are flagged as `flag_fraud` and routed to human review, bypassing the AI sidecar. | Legitimate batch payouts rarely map to >10 records. A high candidate count is itself an anomaly signal. Combinatorial cost grows factorially — `C(50,10)` = 10B combinations. |
 | 2 | AI confidence threshold | **Env var** (`AI_CONFIDENCE_THRESHOLD=0.70`). Displayed as read-only in Settings UI. | Runtime config belongs in env, not in the database. Keeps the settings page informational without creating a config-in-two-places problem. |
 | 3 | Seed data realism | **Real Stripe Balance Transaction JSON shapes.** Backend normalisation is source-agnostic via `FieldMapping` interface. UI-based JSON field mapper deferred to v1.1. | Real payloads test the normalisation layer with production-shaped data. Source-agnostic backend means adding PayPal/Square is config, not code — but the UI for that is scope creep for v1. |
-| 4 | Run failure when sidecar is down | **Skip AI, complete with deterministic results** (ADR-0006). Run status = `done` with `ai_skipped: true`. All residue routed to human review. | The deterministic core is load-bearing; the AI is additive. "The system degrades gracefully" is a staff-level interview sentence. |
+| 4 | Run failure when sidecar is down | **Skip AI, complete with deterministic results** (ADR-0006). Run status = `done` with `ai_skipped: true`. All residue routed to human review. | The deterministic core is load-bearing; the AI is additive. "The system degrades gracefully" is a staff-level sentence. |

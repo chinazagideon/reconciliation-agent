@@ -15,5 +15,5 @@ outputs route to human-in-the-loop.
 
 ## Consequences
 - (+) Defensible failure modes: audit trail, confidence, deterministic fallback.
-- (+) The core interview story.
+- (+) The core story.
 - (-) Won't "magically" resolve everything. Correct - that's the point.
