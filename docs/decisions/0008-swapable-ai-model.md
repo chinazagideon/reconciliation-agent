@@ -1,7 +1,7 @@
 # 0008 - Swapable Ai model at sidecar boundary
 
 **Status:** Accepted
-**Date:** 2026-07-05
+**Date:** 2026-08-11
 
 ## Context
 When building an AI-powered application, tightly coupling the core business logic to a single, specific AI model introduces significant scalability and operational risks. If the application relies exclusively on one model, we face the question: what happens if that model becomes unavailable, its performance degrades, or its pricing structure changes unfavorably? This tight coupling limits our ability to adapt and scale effectively.
