@@ -347,7 +347,7 @@ makes decisions.
 
 **Acceptance criteria:**
 - Receives unmatched transactions as structured input.
-- Calls the Anthropic Claude API with a constrained system prompt.
+- Calls a Live Agent via a swappable llm interface with a constrained system prompt.
 - Returns for each item:
   - `hypothesis`: a plain-English explanation of why it didn't match
     (e.g. "This appears to be a chargeback reversal for transaction
