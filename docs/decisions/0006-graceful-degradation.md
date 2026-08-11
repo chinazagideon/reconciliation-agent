@@ -7,7 +7,7 @@
 
 The reconciliation pipeline has two layers: a deterministic matcher
 (TypeScript core) and an AI explainer (Python sidecar). The sidecar
-calls an external API (Anthropic Claude) and runs as a separate
+calls an external API (via a swapable model interface `#ADR0008`) and runs as a separate
 process. Either the sidecar process or the upstream API can be
 unavailable — network partition, deployment race, rate limit, outage.
 
@@ -35,7 +35,7 @@ it isn't.
 - (+) The deterministic core resolves 84%+ of transactions without
   any AI involvement. Those results are independently valuable and
   should never be discarded because an optional layer failed.
-- (+) Interview sentence: "The system degrades gracefully — if the
+- (+) Defensive implementation: "The system degrades gracefully — if the
   AI layer is down, you still get most of your answers."
 - (+) Operators can still act on deterministic matches immediately;
   the AI backfill can happen on a re-run later.

@@ -10,11 +10,10 @@ system and existing muscle memory matter more.
 
 ## Decision
 - **Core service in TypeScript (Fastify):** money logic, orchestration, Stripe.
-- **One Python (FastAPI) sidecar:** the AI reasoning layer, using the Anthropic
-  Claude SDK. Services talk over HTTP.
+- **One Python (FastAPI) sidecar:** the AI reasoning layer, using a swapable ai interface. Services talk over HTTP.
 
 ## Consequences
 - (+) Clean seam: deterministic (TS) vs probabilistic (Python) at the boundary.
 - (+) Python presence is expected signal for an AI project.
 - (-) Two runtimes to operate. Mitigated: sidecar is tiny and stateless.
-- Fallback if timeline slips: collapse to pure TS with the Anthropic SDK direct.
+- Fallback if timeline slips: collapse to pure TS with the ai active agent direct.
