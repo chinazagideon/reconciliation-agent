@@ -22,6 +22,5 @@ out, and needs an audit trail when it doesn't.
 - Solo-operable at 11pm. No tech you can't debug alone.
 - Demoable: "let me show you" beats "let me explain".
 
-## Out of scope (see ADRs)
-Redis, Kubernetes, vector embeddings, event sourcing, GraphQL,
-Docker Compose orchestration of the whole stack.
+## Out of scope in v.1.0 (see ADRs)
+Redis, Kubernetes, vector embeddings, event sourcing, GraphQL.
