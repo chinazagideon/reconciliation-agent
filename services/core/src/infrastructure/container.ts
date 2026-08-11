@@ -18,7 +18,9 @@ export function buildContainer() {
   const repo = new PgReconciliationRepository();
   const txnRepo = new PgTransactionRepository();
 
-  const agentHttp = new HttpService({ baseUrl: config.agentBaseUrl, retries: 1 });
+  // retries:3 + HttpService's exponential backoff (200/400/800ms) rides out most
+  // transient provider 503s ("model high demand") before the run degrades (ADR-0006).
+  const agentHttp = new HttpService({ baseUrl: config.agentBaseUrl, retries: 3 });
   const agent = new HttpAgentClient(agentHttp, config.aiConfidenceThreshold);
 
   // Ingestors pull EXTERNAL data into `transactions`. The ledger is native to

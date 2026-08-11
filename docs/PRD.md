@@ -1,4 +1,4 @@
-# Resolution AI — Product Requirements Document (v1)
+# Clara — Product Requirements Document (v1)
 
 **Last updated:** 2026-07-06
 **Author:** Chinaza Gideon Ngwu
@@ -12,11 +12,11 @@
 
 Marketplace operators reconcile three sources of financial truth by hand:
 the payment processor (Stripe), their internal double-entry ledger, and
-supplier/tasker payout records. Mismatches — caused by timing gaps, fee
-waterfalls, partial captures, failed webhooks, and retroactive chargebacks —
+supplier/tasker payout records. Mismatches caused by timing gaps, fee
+waterfalls, partial captures, failed webhooks, and retroactive chargebacks 
 are found late, investigated slowly, and resolved manually.
 
-### 1.2 The thesis (portfolio)
+### 1.2 The thesis
 
 "Shipping AI features that touch money without catastrophic failure modes."
 
@@ -27,12 +27,8 @@ demonstrates the discipline of keeping deterministic logic in control and
 using AI only where determinism runs out — with confidence scoring, audit
 trails, and human-in-the-loop routing.
 
-### 1.3 The audience (dual)
-
-- **Primary (demo audience):** Engineering hiring managers and interviewers
-  evaluating architectural thinking, system design, and AI integration
-  competence. They will see a live demo or read the code.
-- **Secondary (product persona):** A marketplace operator or finance lead
+### 1.3 The audience
+- **Product Persona:** A marketplace operator or finance lead
   who needs to trust that money in == money out, and needs an audit trail
   when it doesn't.
 
@@ -137,8 +133,7 @@ map its columns to the `Transaction` shape.
 #### 3.1.4 Synthetic data seeder
 
 Generate realistic test data with known discrepancy patterns baked in.
-This is a dev/demo tool, not a user feature — but it's critical for
-the portfolio demo.
+This is a dev/demo tool, not a user feature.
 
 Analogy: this is the answer key to a test. You write the exam (the
 seeded data with known discrepancies), then run the student (the
@@ -431,7 +426,7 @@ Everything that happens is recorded. Nothing is deleted.
 
 ### 4.1 Design direction
 
-**Tone:** Serious but not sterile. This is a financial tool — trust and
+**Tone:** Serious but not sterile. This is a financial tool, trust and
 clarity are the priorities. No playful gradients, no rounded-everything.
 Think Bloomberg Terminal meets a modern SaaS dashboard.
 
@@ -852,50 +847,6 @@ to act, not dead ends.
 | N5 | The app is deployable to Fly.io with one command per service | `fly deploy` from each service directory succeeds. Both services health-check green. |
 | N6 | Dark mode works | Toggle dark mode. All pages readable, no white flashes, amounts remain legible. |
 
-### 5.3 Demo script (the portfolio walkthrough)
-
-This is the 5-minute demo that proves everything works:
-
-1. **Open dashboard.** Empty state visible. "No runs yet."
-   (10 seconds)
-2. **Generate seed data.** Click the button. "200 transactions
-   created with 8 discrepancy patterns." Dashboard still shows no
-   runs. (15 seconds)
-3. **Start a new run.** Select date range, Stripe + Ledger sources.
-   Click "Start Reconciliation." (20 seconds)
-4. **Watch the run execute.** Status bar moves through states:
-   pending → matching → explaining → done. Dashboard metrics
-   populate. (30 seconds — mostly AI sidecar latency)
-5. **Review matched items.** Click the Matched tab. Show 3–4 exact
-   matches. Click one → transaction detail with side-by-side view.
-   Point out the audit trail. (60 seconds)
-6. **Review AI explanations.** Click the Explained tab. Show a fee
-   discrepancy the AI caught. Point out the confidence score and
-   the fee waterfall. (45 seconds)
-7. **Handle the review queue.** Click Needs Review tab. 4 items.
-   Approve one (AI suggestion was correct). Override one (AI was
-   wrong — provide own explanation). Dismiss one. Show the review
-   queue count drop from 4 to 1. (60 seconds)
-8. **Show the fraud flag.** Click the Fraud tab. 2 items with
-   warning badges. Click one. Show the candidate count (14 entries
-   that summed to the payout amount). "The system didn't try to
-   match this combinatorially — it flagged it for investigation
-   because the candidate set was abnormally large. That's a signal
-   worth looking at." (30 seconds)
-9. **Check the audit log.** Navigate to Audit Log. Filter by the
-   transaction you just approved. Show the full lifecycle from
-   ingestion to human approval. (30 seconds)
-10. **Close with architecture.** "The deterministic core resolved 84%
-   of transactions without any AI. The AI explained 14% with
-   confidence scoring. 2% were fraud-flagged by a simple
-   combinatorial safety cap. That's the thesis: boring deterministic
-   logic first, safety valves in the middle, AI at the boundary,
-   humans as the final gate." (30 seconds)
-
-Total: ~5 minutes.
-
----
-
 ## 6. Scope boundaries
 
 ### 6.1 In scope for v1
@@ -909,7 +860,7 @@ Total: ~5 minutes.
 - Exact matcher (amount + currency + date)
 - Tolerant matcher (timing ±1 day, fee ±$0.02, batch aggregation
   with >10 candidate fraud flagging)
-- AI explainer via Claude API (structured output, confidence scoring,
+- AI explainer via a swappable llm interface (Claude, Gemini etc) (structured output, confidence scoring,
   env-var configurable threshold)
 - Graceful degradation: deterministic-only run when sidecar is down
 - Human-in-the-loop review queue (approve / override / dismiss)

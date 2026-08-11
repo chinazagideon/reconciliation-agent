@@ -82,4 +82,25 @@ export function registerReadRoutes(app: FastifyInstance, query: PgQueryRepositor
       paginated(res.value.rows, { total: res.value.total, page, perPage }),
     );
   });
+
+  // Dashboard metrics aggregation endpoint
+  app.get("/dashboard/metrics", async (_req, reply) => {
+    const res = await query.getDashboardMetrics();
+    if (!res.ok) return reply.code(500).send(failure(res.error.message));
+    return reply.send(data(res.value));
+  });
+
+  // Dashboard discrepancy pattern distribution endpoint
+  app.get("/dashboard/patterns", async (_req, reply) => {
+    const res = await query.getPatternDistribution();
+    if (!res.ok) return reply.code(500).send(failure(res.error.message));
+    return reply.send(data(res.value));
+  });
+
+  // Transaction audit trail endpoint
+  app.get<{ Params: { id: string } }>("/transactions/:id/audit", async (req, reply) => {
+    const res = await query.getTransactionAudit(req.params.id);
+    if (!res.ok) return reply.code(500).send(failure(res.error.message));
+    return reply.send(data(res.value));
+  });
 }

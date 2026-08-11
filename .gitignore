@@ -12,3 +12,4 @@ seed-manifest.json
 services/web/.next
 .next
 *.tsbuildinfo
+/private

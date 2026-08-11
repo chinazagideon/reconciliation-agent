@@ -5,7 +5,7 @@ import { config } from "../../../infrastructure/config.js";
 
 export function buildServer() {
   const app = Fastify({ logger: true });
-  app.register(cors, { origin: config.corsOrigin });
+  app.register(cors, { origin: config.corsOrigin, credentials: true });
   app.get("/health", async () => ({ status: "ok" }));
   return app;
 }
