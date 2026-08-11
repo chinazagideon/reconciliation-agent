@@ -63,9 +63,12 @@ class AnthropicProvider(LLMProvider):
     ) -> list[Explanation]:
         if not items:
             return []
+        # Scale output tokens with batch size — a fixed cap truncates the tool
+        # call on a large residue. ~200 tokens/item + headroom, bounded.
+        max_tokens = min(32_768, 1024 + len(items) * 200)
         message = await self._client.messages.create(
             model=self._model,
-            max_tokens=2048,
+            max_tokens=max_tokens,
             system=system_prompt,
             tools=[EXPLAIN_TOOL],
             tool_choice={"type": "tool", "name": "record_explanations"},

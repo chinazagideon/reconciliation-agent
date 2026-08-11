@@ -9,7 +9,7 @@ import {
   ScrollText,
   Settings,
 } from "lucide-react";
-
+import { APP_NAME, VERSION } from "../shared/constants";
 // Navigation items matching PRD section 4.3
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -21,6 +21,7 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const pathname = usePathname();
 
+
   return (
     <aside className="flex w-56 flex-col border-r border-border bg-surface dark:bg-surface-dark">
       {/* Logo / app name */}
@@ -29,7 +30,7 @@ export function Sidebar() {
           <span className="text-white text-xs font-bold">R</span>
         </div>
         <span className="font-semibold text-sm tracking-tight">
-          Resolution AI
+          {APP_NAME}
         </span>
       </div>
 
@@ -62,7 +63,7 @@ export function Sidebar() {
       {/* Footer */}
       <div className="border-t border-border p-4">
         <p className="text-xs text-muted">
-          Resolution AI v0.1.0
+          {APP_NAME} {VERSION}
         </p>
       </div>
     </aside>

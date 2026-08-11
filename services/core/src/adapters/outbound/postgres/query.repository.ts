@@ -271,4 +271,91 @@ export class PgQueryRepository {
       return err(e instanceof Error ? e : new Error(String(e)));
     }
   }
+
+  async getDashboardMetrics(): Promise<Result<{
+    matched: number;
+    unmatched: number;
+    explained: number;
+    review: number;
+    fraud: number;
+    total: number;
+  }>> {
+    try {
+      const { rows } = await pool.query(
+        `SELECT
+           COALESCE(SUM(matched_count), 0)::int AS matched,
+           COALESCE(SUM(unmatched_count), 0)::int AS unmatched,
+           COALESCE(SUM(explained_count), 0)::int AS explained,
+           COALESCE(SUM(review_count), 0)::int AS review,
+           COALESCE(SUM(fraud_count), 0)::int AS fraud
+         FROM reconciliation.reconciliations`,
+      );
+      const r = rows[0] ?? { matched: 0, unmatched: 0, explained: 0, review: 0, fraud: 0 };
+      const matched = Number(r.matched);
+      const unmatched = Number(r.unmatched);
+      const explained = Number(r.explained);
+      const review = Number(r.review);
+      const fraud = Number(r.fraud);
+      const total = matched + unmatched + explained + review + fraud;
+      return ok({ matched, unmatched, explained, review, fraud, total });
+    } catch (e) {
+      return err(e instanceof Error ? e : new Error(String(e)));
+    }
+  }
+
+  async getPatternDistribution(): Promise<Result<{ pattern: string; count: number; percentage: number }[]>> {
+    try {
+      const { rows } = await pool.query(
+        `SELECT strategy, COUNT(*)::int AS count
+           FROM reconciliation.matches
+          GROUP BY strategy`,
+      );
+      const strategyMap: Record<string, string> = {
+        "tolerant:timing": "Timing",
+        "tolerant:fee": "Fee gaps",
+        "tolerant:batch": "Partial capture",
+        "exact": "Exact match",
+        "human_approved": "Human approved",
+      };
+
+      const counts: Record<string, number> = {
+        "Timing": 0,
+        "Fee gaps": 0,
+        "Partial capture": 0,
+        "Exact match": 0,
+      };
+
+      for (const row of rows) {
+        const name = strategyMap[row.strategy] ?? row.strategy;
+        counts[name] = (counts[name] ?? 0) + Number(row.count);
+      }
+
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const result = Object.entries(counts).map(([pattern, count]) => ({
+        pattern,
+        count,
+        percentage: total > 0 ? Math.round((count / total) * 100) : 0,
+      }));
+
+      return ok(result);
+    } catch (e) {
+      return err(e instanceof Error ? e : new Error(String(e)));
+    }
+  }
+
+  async getTransactionAudit(id: string): Promise<Result<unknown[]>> {
+    try {
+      const { rows } = await pool.query(
+        `SELECT id, at, actor, event, entity_id, detail
+           FROM audit.audit_log
+          WHERE entity_id::text = $1 OR (detail->>'transaction_id') = $1
+          ORDER BY id ASC`,
+        [id],
+      );
+      return ok(rows);
+    } catch (e) {
+      return err(e instanceof Error ? e : new Error(String(e)));
+    }
+  }
 }
+

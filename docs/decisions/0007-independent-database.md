@@ -5,7 +5,7 @@
 
 ## Context
 
-Resolution AI reconciles financial data from marketplace platforms
+Clara reconciles financial data from marketplace platforms
 (e.g. Smooov). The question: should it connect directly to the
 marketplace's PostgreSQL database (shared instance, separate schemas)
 or own its own independent database?
@@ -23,11 +23,11 @@ Three sub-questions drive the decision:
 
 ## Decision
 
-Resolution AI owns its own PostgreSQL instance. It does not connect to
+Clara owns its own PostgreSQL instance. It does not connect to
 any marketplace's database directly.
 
 The marketplace's ledger is an **external data source** — same category
-as Stripe. Ledger data enters Resolution AI through the standard
+as Stripe. Ledger data enters Clara through the standard
 ingestion pipeline:
 
 - **Demo/dev:** synthetic seeder generates ledger-shaped records.
@@ -38,12 +38,12 @@ ingestion pipeline:
   a database topology change.
 
 All ingested data is normalised via `FieldMapping` and stored in
-Resolution AI's own `reconciliation.transactions` table with
+Clara's own `reconciliation.transactions` table with
 `source = 'ledger'`.
 
 ## Alternatives considered
 
-**Shared Postgres, separate schemas.** Resolution AI runs
+**Shared Postgres, separate schemas.** Clara runs
 `reconciliation.*` and `audit.*` schemas alongside the marketplace's
 tables. The "ledger source" is a direct SQL query to the marketplace's
 `ledger_entries` table.
@@ -62,13 +62,13 @@ Rejected because:
 
 ## Consequences
 
-- (+) Resolution AI is fully standalone. Clone, run migrations, seed,
+- (+) Clara is fully standalone. Clone, run migrations, seed,
   demo. No dependencies on external systems.
 - (+) Security: demo deployments have no path to production data.
 - (+) Architectural honesty: the `FieldMapping` claim is real. Every
   source, including the marketplace's ledger, goes through the same
   normalisation pipeline.
-- (+) Interview sentence: "Resolution AI is an independent auditor,
+- (+) Interview sentence: "Clara is an independent auditor,
   not an embedded feature. It consumes financial data from any source
   through the same pipeline. The independence is what makes it
   trustworthy."

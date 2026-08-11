@@ -15,7 +15,7 @@ from app.domain.models import UnmatchedItem, Explanation
 from app.reasoning.providers.base import LLMProvider
 from app.reasoning.prompts import build_user_prompt
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"
 
 # Gemini schema (OpenAPI subset, uppercase type names). Mirrors the Anthropic
 # tool schema so both providers return the same shape.
@@ -67,6 +67,11 @@ class GeminiProvider(LLMProvider):
     ) -> list[Explanation]:
         if not items:
             return []
+        # Budget output tokens by batch size. A fixed cap truncates the JSON on a
+        # large residue (52 items overflow 2048), and the cut-off response then
+        # fails to parse. ~200 tokens/item covers a hypothesis + fields with
+        # headroom; cap keeps a runaway batch bounded.
+        max_output_tokens = min(32_768, 1024 + len(items) * 200)
         response = await self._client.aio.models.generate_content(
             model=self._model,
             contents=build_user_prompt(items),
@@ -74,7 +79,7 @@ class GeminiProvider(LLMProvider):
                 system_instruction=system_prompt,
                 response_mime_type="application/json",
                 response_schema=_RESPONSE_SCHEMA,
-                max_output_tokens=2048,
+                max_output_tokens=max_output_tokens,
             ),
         )
         data = json.loads(response.text or "{}")

@@ -4,7 +4,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Resolution AI",
+  title: "Reconciliation Agent",
   description: "Financial reconciliation agent for two-sided marketplaces",
 };
 

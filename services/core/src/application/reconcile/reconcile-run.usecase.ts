@@ -124,16 +124,10 @@ export class ReconcileRunUseCase {
         // nothing to explain
       } else if (!(await this.agent.health())) {
         // ADR-0006: sidecar down -> degrade. Route ALL residue to human review.
+        const routed = await this.routeResidueToReview(runId, residue);
+        if (!routed.ok) return await this.fail(runId, audit, routed.error);
         aiSkipped = true;
-        const items: ReviewItemInput[] = residue.map((c) => ({
-          transactionId: c.transactionId,
-          kind: "ai",
-          needsHuman: true,
-          hypothesis: "AI explanation unavailable — routed for manual review.",
-        }));
-        const saved = await this.repo.saveReviewItems(runId, items);
-        if (!saved.ok) return await this.fail(runId, audit, saved.error);
-        reviewCount = items.length;
+        reviewCount = routed.value;
         audit.push({ actor: "system", event: "ai.skipped", entityId: runId,
           detail: { residue: residue.length, reason: "sidecar unhealthy" } });
       } else {
@@ -150,26 +144,38 @@ export class ReconcileRunUseCase {
           raw: t.raw,
         }));
         const explained = await this.agent.explain(runId, residueItems);
-        if (!explained.ok) return await this.fail(runId, audit, explained.error);
-        await this.repo.saveAgentRuns(runId, explained.value);
-        const byId = new Map(explained.value.map((e) => [e.transactionId, e]));
-        const items: ReviewItemInput[] = residue.map((c) => {
-          const e = byId.get(c.transactionId);
-          const needsHuman = e ? e.needsHuman : true;
-          if (needsHuman) reviewCount++; else explainedCount++;
-          return {
-            transactionId: c.transactionId,
-            kind: "ai",
-            hypothesis: e?.hypothesis ?? null,
-            confidence: e?.confidence ?? null,
-            suggestedAction: e?.suggestedAction ?? null,
-            needsHuman,
-          };
-        });
-        const saved = await this.repo.saveReviewItems(runId, items);
-        if (!saved.ok) return await this.fail(runId, audit, saved.error);
-        audit.push({ actor: "system:agent", event: "explained", entityId: runId,
-          detail: { count: items.length, explained: explainedCount, review: reviewCount } });
+        if (!explained.ok) {
+          // ADR-0006: sidecar is UP but the model call failed (e.g. provider
+          // 503/timeout). The deterministic result already stands — degrade the
+          // AI layer only: route residue to human review, finish done+partial.
+          // A model hiccup must never fail an otherwise-complete run.
+          const routed = await this.routeResidueToReview(runId, residue);
+          if (!routed.ok) return await this.fail(runId, audit, routed.error);
+          aiSkipped = true;
+          reviewCount = routed.value;
+          audit.push({ actor: "system", event: "ai.skipped", entityId: runId,
+            detail: { residue: residue.length, reason: `explain failed: ${explained.error.message}` } });
+        } else {
+          await this.repo.saveAgentRuns(runId, explained.value);
+          const byId = new Map(explained.value.map((e) => [e.transactionId, e]));
+          const items: ReviewItemInput[] = residue.map((c) => {
+            const e = byId.get(c.transactionId);
+            const needsHuman = e ? e.needsHuman : true;
+            if (needsHuman) reviewCount++; else explainedCount++;
+            return {
+              transactionId: c.transactionId,
+              kind: "ai",
+              hypothesis: e?.hypothesis ?? null,
+              confidence: e?.confidence ?? null,
+              suggestedAction: e?.suggestedAction ?? null,
+              needsHuman,
+            };
+          });
+          const saved = await this.repo.saveReviewItems(runId, items);
+          if (!saved.ok) return await this.fail(runId, audit, saved.error);
+          audit.push({ actor: "system:agent", event: "explained", entityId: runId,
+            detail: { count: items.length, explained: explainedCount, review: reviewCount } });
+        }
       }
 
       // 5. Finish with the per-run rollup.
@@ -191,6 +197,20 @@ export class ReconcileRunUseCase {
     } catch (e) {
       return await this.fail(runId, audit, e instanceof Error ? e : new Error(String(e)));
     }
+  }
+
+  /** Degrade path (ADR-0006): persist the whole residue as human-review items and
+   *  return the count. Used both when the sidecar is down and when a healthy
+   *  sidecar fails to explain — either way the deterministic result survives. */
+  private async routeResidueToReview(runId: string, residue: MatchCandidate[]): Promise<Result<number>> {
+    const items: ReviewItemInput[] = residue.map((c) => ({
+      transactionId: c.transactionId,
+      kind: "ai",
+      needsHuman: true,
+      hypothesis: "AI explanation unavailable — routed for manual review.",
+    }));
+    const saved = await this.repo.saveReviewItems(runId, items);
+    return saved.ok ? ok(items.length) : err(saved.error);
   }
 
   private async fail(runId: string, audit: AuditEntry[], error: Error): Promise<Result<{ runId: string }>> {
