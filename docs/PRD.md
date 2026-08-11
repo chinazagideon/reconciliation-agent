@@ -1,7 +1,6 @@
 # Clara — Product Requirements Document (v1)
 
-**Last updated:** 2026-07-06
-**Author:** Chinaza Gideon Ngwu
+**Author:** Chinaza Gideon
 **Status:** Draft → Review
 
 ---
@@ -22,7 +21,7 @@ are found late, investigated slowly, and resolved manually.
 
 Most AI demos treat accuracy as optional because being wrong costs nothing.
 Financial reconciliation is the opposite: every match is an assertion about
-where money went, and a wrong assertion costs real money. Resolution AI
+where money went, and a wrong assertion costs real money. Clara
 demonstrates the discipline of keeping deterministic logic in control and
 using AI only where determinism runs out — with confidence scoring, audit
 trails, and human-in-the-loop routing.
@@ -458,7 +457,7 @@ The home screen. One-glance answer to: "Is my money accounted for?"
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  RESOLUTION AI                              [Settings]  [User] │
+│  Clara                              [Settings]  [User] │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐      │
